@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>MTB Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: #2a2a2a;
+  --accent: #d4f500;
+  --accent2: #ff4d1c;
+  --text: #f0f0f0;
+  --muted: #888;
+  --dimmed: #555;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; overflow: hidden; }
+
+/* LAYOUT */
+.app { display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; position: relative; }
+
+/* HEADER */
+.header { padding: 16px 20px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+.app-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
+.app-title span { color: var(--accent); }
+.week-pills { display: flex; gap: 6px; margin-top: 10px; }
+.week-pill { flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: all 0.15s; text-align: center; }
+.week-pill.active { background: var(--accent); color: #0a0a0a; border-color: var(--accent); }
+
+/* DAY TABS */
+.day-tabs { display: flex; gap: 6px; padding: 12px 20px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+.day-tabs::-webkit-scrollbar { display: none; }
+.day-tab { flex-shrink: 0; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+.day-tab.active { background: var(--surface2); color: var(--text); border-color: #444; }
+
+/* SCROLL AREA */
+.content { flex: 1; overflow-y: auto; padding: 16px 20px 32px; scrollbar-width: none; }
+.content::-webkit-scrollbar { display: none; }
+
+/* SESSION HEADER */
+.session-badge { display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 4px; margin-bottom: 6px; }
+.session-title { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.1; margin-bottom: 16px; }
+
+/* SECTION */
+.section-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dimmed); margin: 20px 0 8px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.time-tag { font-size: 10px; color: var(--accent); background: rgba(212,245,0,0.1); border-radius: 4px; padding: 1px 6px; letter-spacing: 0.06em; }
+
+/* EXERCISE CARD */
+.ex-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+.ex-card.open { border-color: #3a3a3a; }
+.ex-top { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; gap: 10px; }
+.ex-name { font-family: 'Barlow', sans-serif; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; flex: 1; }
+.ex-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.ex-sets { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.03em; white-space: nowrap; }
+.ex-rest { font-size: 10px; color: var(--dimmed); white-space: nowrap; }
+.ex-chevron { font-size: 10px; color: var(--dimmed); margin-left: 6px; transition: transform 0.2s; flex-shrink: 0; }
+.ex-card.open .ex-chevron { transform: rotate(180deg); }
+.ex-body { display: none; padding: 0 14px 13px; }
+.ex-card.open .ex-body { display: block; }
+.ex-why { font-size: 13px; color: var(--muted); line-height: 1.6; border-left: 2px solid var(--accent); padding-left: 10px; }
+
+/* NOTE BOX */
+.note-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 16px; }
+
+/* BADGES */
+.badge-red { background: rgba(255,77,28,0.15); color: #ff6b47; }
+.badge-green { background: rgba(100,200,80,0.15); color: #7cd668; }
+.badge-blue { background: rgba(60,140,255,0.15); color: #6fb3ff; }
+.badge-purple { background: rgba(160,100,255,0.15); color: #c084fc; }
+.badge-teal { background: rgba(30,200,160,0.15); color: #34d3a8; }
+
+/* THUMB-FRIENDLY BOTTOM PADDING */
+.bottom-pad { height: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="app-title">MTB <span>Training</span></div>
+    </div>
+    <div class="week-pills">
+      <button class="week-pill active" onclick="setWeek('W1',this)">Week 1 — Strength</button>
+      <button class="week-pill" onclick="setWeek('W2',this)">Week 2 — MTB Power</button>
+    </div>
+  </div>
+  <div class="day-tabs" id="day-tabs"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+const plan = {
+  W1: {
+    Mon: {
+      title: "Lower Body\nHeavy Strength", badge: "badge-red", badgeText: "Leg Strength",
+      warmup: { time: "10 min", items: [
+        { name: "Hip 90/90 Mobility", sets: "2 × 60s/side", why: "Opens hip rotators for squat depth and cornering position on the bike." },
+        { name: "Banded Clamshells", sets: "2 × 15/side", why: "Glute med activation before heavy loading — prevents knee cave." },
+        { name: "Glute Bridge with 3s Hold", sets: "2 × 10", why: "Fires posterior chain before main lifts." },
+        { name: "Goblet Squat (light, slow)", sets: "2 × 8", why: "Grooves the squat pattern and warms up knees and hips." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Back Squat", sets: "5 × 5 heavy", rest: "3 min rest", why: "Foundation of leg strength. Raw force for driving through rough terrain." },
+        { name: "Snatch-Grip Deadlift (3s pause at knee)", sets: "4 × 4", rest: "3 min rest", why: "Wide grip mirrors handlebar width — hammers upper back, posterior chain and grip simultaneously. Fit4Racing staple." },
+        { name: "Weighted Squat Jumps (30–40% 1RM)", sets: "5 × 5", rest: "2 min rest", why: "Trains peak power output for explosive pedalling and landing absorption." }
+      ]},
+      accessory: { time: "20 min", items: [
+        { name: "Nordic Hamstring Curls", sets: "4 × 5", rest: "90s rest", why: "Elite hamstring strength. Massive for injury prevention on big impacts." },
+        { name: "Rear-Foot Elevated Split Squat (3s pause)", sets: "4 × 8/side", rest: "90s rest", why: "Unilateral strength directly transfers to cornering force on the bike." },
+        { name: "Leg Press (4s eccentric)", sets: "3 × 12", rest: "90s rest", why: "Volume work after heavy main lifts. Builds quad endurance for long runs." },
+        { name: "Standing Calf Raise (3s up, 3s down)", sets: "3 × 15", rest: "60s rest", why: "Calves absorb every single landing impact. Often neglected in DH training." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Single-Leg Wall Sit", sets: "3 × 45s/side", rest: "45s rest", why: "Isometric quad endurance — holds the attack position for long descents." }
+      ]}
+    },
+    Tue: {
+      title: "Upper Body\nPush Focus", badge: "badge-purple", badgeText: "Push",
+      warmup: { time: "8 min", items: [
+        { name: "Band Pull-Aparts", sets: "3 × 20", why: "Rear delt and rotator cuff activation before pressing." },
+        { name: "Scapular Push-Ups", sets: "2 × 10", why: "Serratus anterior and scap control primer." },
+        { name: "Medicine Ball Chest Pass (wall)", sets: "2 × 8", why: "CNS primer — fires fast-twitch fibres before the session." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Bench Press", sets: "5 × 5 heavy", rest: "3 min rest", why: "Raw pressing strength for pushing the bike into berms and frontal impact absorption." },
+        { name: "Standing Overhead Press", sets: "4 × 6", rest: "2.5 min rest", why: "Full-body pressing with stability demand — more DH specific than seated." },
+        { name: "Weighted Dips", sets: "4 × 8", rest: "2 min rest", why: "Tricep and chest strength in a position close to the low attack stance." }
+      ]},
+      accessory: { time: "22 min", items: [
+        { name: "Landmine Press (single arm)", sets: "4 × 10/side", rest: "90s rest", why: "Diagonal pressing pattern mimics pushing the bike in corners." },
+        { name: "Cable Face Pulls (external rotation)", sets: "4 × 15", rest: "60s rest", why: "Rotator cuff and rear delt health. Bulletproofs shoulders for crashes." },
+        { name: "Incline Dumbbell Press", sets: "3 × 10", rest: "90s rest", why: "Upper chest volume — contributes to frontal impact absorption." },
+        { name: "Tricep Pushdown superset w/ Lateral Raise", sets: "3 × 12 each", rest: "60s rest", why: "Arm endurance + shoulder stability under fatigue." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Push-Up Burnout (to failure)", sets: "3 × max", rest: "45s rest", why: "Muscular endurance finisher. Chest and triceps need to last a full race weekend." }
+      ]}
+    },
+    Wed: {
+      title: "Core &\nHip Stability", badge: "badge-teal", badgeText: "Stability",
+      warmup: { time: "8 min", items: [
+        { name: "Cat-Cow + Thoracic Rotation", sets: "2 × 10 each", why: "Spinal mobility and t-spine opening before core loading." },
+        { name: "World's Greatest Stretch", sets: "3/side", why: "Hip flexor, t-spine, hamstring — hits everything in one movement." },
+        { name: "Dead Bug (slow, breathing)", sets: "2 × 6/side", why: "Deep core activation warmup before the real sets." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Pallof Press — All 3 Planes", sets: "3 × 12/direction", rest: "60s rest", why: "Anti-rotation core training. Trains obliques to resist cornering forces and off-camber hits." },
+        { name: "Copenhagen Planks (adductor plank)", sets: "4 × 25s/side", rest: "60s rest", why: "Inner thigh and hip stability. Keeps knees tracking in the attack position." },
+        { name: "Cable Woodchop — Low to High + High to Low", sets: "3 × 12/side each direction", rest: "60s rest", why: "Rotational power and core endurance. Transfers to pumping the bike." }
+      ]},
+      accessory: { time: "22 min", items: [
+        { name: "Single-Leg Romanian Deadlift (balance focus)", sets: "4 × 10/side", rest: "75s rest", why: "Hip stability and hamstring endurance. Fixes left-right imbalances from riding." },
+        { name: "TRX Mountain Climbers (slow, controlled)", sets: "3 × 12/side", rest: "60s rest", why: "Full core under instability — replicates forces from rough terrain." },
+        { name: "Side Plank with Hip Abduction (band)", sets: "3 × 25s/side", rest: "60s rest", why: "Oblique and hip stability in the lateral plane for high-speed corners." },
+        { name: "Hanging Knee Raise to L-Sit", sets: "3 × 10", rest: "60s rest", why: "Hip flexor and core strength in a hanging position. Stabilises the hips mid-run." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Plank Shoulder Taps (no hip rotation)", sets: "3 × 20 taps", rest: "45s rest", why: "Anti-rotation endurance finisher with the core fully fatigued." }
+      ]}
+    },
+    Fri: {
+      title: "Upper Body\nPull + Grip", badge: "badge-blue", badgeText: "Pull + Grip",
+      warmup: { time: "8 min", items: [
+        { name: "Dead Hang (passive)", sets: "2 × 30s", why: "Shoulder decompression and grip warmup." },
+        { name: "Band Pull-Aparts", sets: "3 × 15", why: "Rear delt activation before pulling work." },
+        { name: "Active Scapular Hangs", sets: "2 × 8", why: "Trains scap depression and retraction — sets up safe pulling mechanics." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Weighted Pull-Ups", sets: "5 × 5", rest: "3 min rest", why: "Lat and upper back strength for controlling the bike on steep terrain." },
+        { name: "Barbell Bent-Over Row (overhand)", sets: "5 × 6", rest: "2.5 min rest", why: "Posterior chain + pulling strength. Directly transfers to body position on the bike." },
+        { name: "Wrestlers (Alan Milway / Brook Macdonald)", sets: "4 × 60s", rest: "2 min rest", why: "Bent-over dumbbell position, large forward circles rowing back to armpit. Specifically replicates arm pump from long DH runs. World Cup coaching exercise." }
+      ]},
+      accessory: { time: "22 min", items: [
+        { name: "Chest-Supported Dumbbell Row", sets: "4 × 12", rest: "90s rest", why: "Takes lower back out — more volume on lats and mid-back." },
+        { name: "Farmer Carries (heavy)", sets: "5 × 40m", rest: "90s rest", why: "Grip endurance under load. Braking under vibration for 3 minutes destroys grip." },
+        { name: "Dead Hang Progression (active scapulae)", sets: "3 × max time", rest: "90s rest", why: "Grip endurance. MTI research shows measurable grip loss mid-run on DH courses." },
+        { name: "Reverse Wrist Curls + Plate Pinch superset", sets: "3 × 15 / 3 × 30s", rest: "60s rest", why: "Forearm endurance for arm pump prevention." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Towel Pull-Up to Max + Dead Hang to Failure", sets: "3 rounds", rest: "60s rest", why: "Towel grip is significantly harder than a bar. Forearms will be done. Good." }
+      ]}
+    }
+  },
+  W2: {
+    Mon: {
+      title: "Lower Body\nMTB Power", badge: "badge-green", badgeText: "Power + Balance",
+      warmup: { time: "10 min", items: [
+        { name: "Jump Rope / Skipping", sets: "2 × 60s", why: "CNS activation — fires fast-twitch fibres before explosive work." },
+        { name: "Hip 90/90 Mobility", sets: "2 × 60s/side", why: "Hip mobility before single-leg explosive loading." },
+        { name: "Lateral Band Walks", sets: "2 × 15/direction", why: "Glute med activation for lateral stability in corners." },
+        { name: "Depth Drop (step off box, absorb)", sets: "3 × 5", why: "Reactive landing primer — wakes up the stretch-shortening cycle." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Bulgarian Split Squat (explosive concentric)", sets: "5 × 6/side", rest: "2.5 min rest", why: "Directly mirrors the asymmetric leg loading in cornering and sprint efforts." },
+        { name: "Trap Bar Deadlift Jump (moderate, max speed)", sets: "5 × 5", rest: "2.5 min rest", why: "Rate of force development. Moving load as fast as possible trains explosiveness for out-of-saddle efforts." },
+        { name: "Single-Leg Box Jump (step off, absorb)", sets: "4 × 5/leg", rest: "2 min rest", why: "Explosive power plus landing absorption on one leg. Exact force pattern of hitting a compression or landing a drop." }
+      ]},
+      accessory: { time: "20 min", items: [
+        { name: "Lateral Step-Up with Knee Drive (weighted)", sets: "4 × 10/side", rest: "90s rest", why: "Mimics the lateral push-off in cornering. Single-leg glute and hip strength." },
+        { name: "Hip Thrust (barbell, heavy)", sets: "4 × 10", rest: "90s rest", why: "Posterior chain power. Glutes absorb compressions and drive through rough terrain." },
+        { name: "Cossack Squat (light load)", sets: "3 × 8/side", rest: "75s rest", why: "Adductor and hip mobility under load. Keeps you supple through aggressive body positions." },
+        { name: "Box Jump into Broad Jump Combo", sets: "3 × 5", rest: "90s rest", why: "Plyometric volume finisher training multiple planes of power." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Isometric Wall Sit (single-leg)", sets: "3 × 45s/side", rest: "45s rest", why: "Quad endurance for holding the attack position through a full run." }
+      ]}
+    },
+    Tue: {
+      title: "Upper Body\nGrip Endurance", badge: "badge-blue", badgeText: "Grip Endurance",
+      warmup: { time: "8 min", items: [
+        { name: "Dead Hang + Shoulder Circles", sets: "2 × 30s hang", why: "Shoulder decompression and grip prep." },
+        { name: "Band Pull-Aparts", sets: "3 × 15", why: "Rear delt activation." },
+        { name: "Forearm Flexor + Extensor Stretch", sets: "60s each", why: "Loosens the forearms before high-volume grip work." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "High-Rep Cable Rows (neutral grip)", sets: "5 × 20", rest: "90s rest", why: "Muscular endurance in pulling muscles. High reps train the fibres that fire repeatedly during a 3-minute run." },
+        { name: "Wrestlers (Alan Milway) — progression", sets: "4 × 60–75s", rest: "2 min rest", why: "Week 2: push toward 75 seconds. The key arm pump prevention exercise from a World Cup DH coaching programme." },
+        { name: "Towel Pull-Ups or Fat Bar Pull-Ups", sets: "4 × max reps", rest: "2 min rest", why: "Towel creates an unstable thick grip — forearms work significantly harder than a normal bar." }
+      ]},
+      accessory: { time: "22 min", items: [
+        { name: "Lat Pulldown (wide grip, 4s eccentric)", sets: "4 × 12", rest: "90s rest", why: "Back endurance in the position you hold for an entire DH run." },
+        { name: "Farmer Carries (moderate, longer distance)", sets: "5 × 50m", rest: "90s rest", why: "Longer distance this week — more time under tension builds grip endurance for a full race run." },
+        { name: "Plate Pinch Hold + Forearm Curl superset", sets: "4 × 45s / 4 × 15", rest: "60s rest", why: "Systematic forearm fatigue training. Directly targets grip failure prevention mid-run." },
+        { name: "Dead Hang to Failure (3 attempts)", sets: "3 × max", rest: "2 min rest", why: "Grip benchmark. If this number isn't going up week to week, something's wrong." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Rice Bucket or Squeeze Ball Rotations", sets: "3 × 60s", rest: "30s rest", why: "Forearm flushing finisher. Promotes recovery blood flow after all that grip work." }
+      ]}
+    },
+    Wed: {
+      title: "Core &\nShoulder Stability", badge: "badge-teal", badgeText: "Shoulder Health",
+      warmup: { time: "8 min", items: [
+        { name: "Banded Y-T-W Raises (prone)", sets: "2 × 12 each", why: "Fires lower trap and rotator cuff before stability work." },
+        { name: "Thoracic Extension over Foam Roller", sets: "2 × 60s", why: "Opens the t-spine for upright tall position on the bike." },
+        { name: "Arm Circles + Cross-Body Shoulder Stretch", sets: "2 × 10 / 30s each", why: "Shoulder mobility and warmup." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Pallof Press + Anti-Rotation Hold (isometric end-range)", sets: "4 × 12/side + 10s hold", rest: "75s rest", why: "Harder than standard Pallof. Trains the obliques to resist and hold under load." },
+        { name: "TRX Face Pulls + External Rotation (slow)", sets: "4 × 15", rest: "60s rest", why: "Rotator cuff and rear delt health. DH racers crash — shoulders need to be bulletproof." },
+        { name: "Cable Woodchop — All 4 Directions", sets: "3 × 12/side each", rest: "75s rest", why: "Rotational core strength in every plane. Transfers to all bike-body separation movements." }
+      ]},
+      accessory: { time: "22 min", items: [
+        { name: "Suitcase Carry (single arm, heavy)", sets: "4 × 40m/side", rest: "90s rest", why: "Lateral core stability under load. Trains resistance to side forces on rough and off-camber sections." },
+        { name: "Prone Y-T-W Raises (light plates)", sets: "3 × 12 each", rest: "60s rest", why: "Lower trap and posterior shoulder strength. Prevents rounded shoulders that cause arm pump." },
+        { name: "Cable Pull-Through (hip hinge)", sets: "4 × 12", rest: "75s rest", why: "Glute and low back endurance in the hinge position you hold for an entire DH run." },
+        { name: "Copenhagen Plank (long hold progression)", sets: "3 × 35s/side", rest: "60s rest", why: "Week 2 progression from W1 Wed. More time under tension on the adductors." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Band Pull-Apart Burnout + Shoulder External Rotation", sets: "3 × 20 each", rest: "30s rest", why: "Finishes the shoulder cuff under fatigue. Builds endurance to protect the joint across a race weekend." }
+      ]}
+    },
+    Fri: {
+      title: "Upper Body\nExplosive Power", badge: "badge-purple", badgeText: "Power",
+      warmup: { time: "8 min", items: [
+        { name: "Medicine Ball Chest Pass (wall)", sets: "3 × 8", why: "CNS primer for explosive upper body work." },
+        { name: "Band Pull-Aparts + Face Pulls", sets: "2 × 15 each", why: "Rear delt and cuff warmup before power work." },
+        { name: "Arm Swings + Scapular Circles", sets: "2 × 10 each", why: "Shoulder mobility warmup." }
+      ]},
+      main: { time: "25 min", items: [
+        { name: "Medicine Ball Slam (overhead, full power)", sets: "5 × 8", rest: "90s rest", why: "Full body explosive hip extension. Same motor pattern as aggressively pumping a jump or manual." },
+        { name: "Push Press (speed focus)", sets: "5 × 5", rest: "2 min rest", why: "Legs drive the bar — trains the kinetic chain from legs to upper body used in bunnyhops at speed." },
+        { name: "Explosive Pull-Up or Kipping Pull-Up", sets: "4 × 6", rest: "2 min rest", why: "Fast-twitch pulling power in lats and biceps for quick aggressive bike handling movements." }
+      ]},
+      accessory: { time: "22 min", items: [
+        { name: "Dumbbell Bent-Over Row (explosive concentric, 4s eccentric)", sets: "4 × 10/side", rest: "90s rest", why: "Power endurance — moving weight fast trains more MTB-specific strength than slow grinding." },
+        { name: "Cable Row (fast concentric, slow eccentric)", sets: "4 × 12", rest: "75s rest", why: "Pulling power endurance. Fast in, slow out." },
+        { name: "Landmine Rotation (explosive)", sets: "3 × 10/side", rest: "75s rest", why: "Rotational power from hips through upper body. Transfers to pumping, manuals and bike-body separation." },
+        { name: "Tricep Pushdown (explosive)", sets: "3 × 12", rest: "60s rest", why: "Arm extension power for absorbing frontal hits and pushing the bike through rough." }
+      ]},
+      finisher: { time: "5 min", items: [
+        { name: "Assault Bike Sprint Intervals", sets: "5 × 20s all-out / 40s rest", rest: "40s between rounds", why: "Used in the Fit4Racing Adam Brayton programme. Replicates the short explosive effort of a DH run. Absolutely cooked by the end — which is the point." }
+      ]}
+    }
+  }
+};
+
+let currentWk = 'W1';
+let currentDay = 'Mon';
+
+function setWeek(wk, btn) {
+  currentWk = wk;
+  currentDay = Object.keys(plan[wk])[0];
+  document.querySelectorAll('.week-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDays();
+  renderContent();
+}
+
+function setDay(day, btn) {
+  currentDay = day;
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderContent();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function renderDays() {
+  const container = document.getElementById('day-tabs');
+  container.innerHTML = '';
+  Object.keys(plan[currentWk]).forEach((day, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-tab' + (day === currentDay ? ' active' : '');
+    btn.textContent = day;
+    btn.onclick = () => setDay(day, btn);
+    container.appendChild(btn);
+  });
+}
+
+function toggleEx(card) {
+  card.classList.toggle('open');
+}
+
+function renderContent() {
+  const d = plan[currentWk][currentDay];
+  const content = document.getElementById('content');
+
+  const sections = [
+    { key: 'warmup', label: 'Warmup' },
+    { key: 'main', label: 'Main Lifts' },
+    { key: 'accessory', label: 'Accessory Work' },
+    { key: 'finisher', label: 'Finisher' }
+  ];
+
+  let html = `<span class="session-badge ${d.badge}">${d.badgeText}</span>`;
+  html += `<div class="session-title">${d.title.replace('\n', '<br>')}</div>`;
+
+  sections.forEach(s => {
+    const sec = d[s.key];
+    if (!sec) return;
+    html += `<div class="section-label">${s.label} <span class="time-tag">~${sec.time}</span></div>`;
+    sec.items.forEach((e, i) => {
+      html += `<div class="ex-card" onclick="this.classList.toggle('open')">
+        <div class="ex-top">
+          <div class="ex-name">${e.name}</div>
+          <div class="ex-right">
+            <div class="ex-sets">${e.sets}</div>
+            ${e.rest ? `<div class="ex-rest">${e.rest}</div>` : ''}
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body">
+          <div class="ex-why">${e.why}</div>
+        </div>
+      </div>`;
+    });
+  });
+
+  html += `<div class="note-box">Total ~60 min. Log your weights every session — progressive overload is the whole point. Rest times are minimums on heavy sets.</div>`;
+  html += `<div class="bottom-pad"></div>`;
+  content.innerHTML = html;
+}
+
+renderDays();
+renderContent();
+</script>
+</body>
+</html>
